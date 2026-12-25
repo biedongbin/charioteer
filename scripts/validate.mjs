@@ -43,6 +43,13 @@ function walk(dir, cb) {
   }
 }
 
+function listMdFiles(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.md'))
+    .map((e) => e.name);
+}
+
 function checkSkill(file, dirName) {
   const where = rel(file);
   const fm = parseFrontmatter(readFileSync(file, 'utf8'));
@@ -187,12 +194,19 @@ for (const plugin of catalog.plugins) {
   for (const skill of plugin.skills) {
     if (!NAME_RE.test(skill.name)) fail(`${base}skills/${skill.name}: 目录名必须是小写 kebab-case`);
     checkSkill(skill.file, skill.name);
+    if (skill.enFile) checkSkill(skill.enFile, skill.name);
     registerUnique(skillNames, skill.name, `${base}skills/${skill.name}`, 'skill');
   }
   for (const rule of plugin.rules) {
     if (!NAME_RE.test(rule.name)) fail(`${base}rules/${rule.name}.md: 文件名必须是小写 kebab-case`);
     checkRule(rule.file);
+    if (rule.enFile) checkRule(rule.enFile);
     registerUnique(ruleNames, rule.name, `${base}rules/${rule.name}.md`, 'rule');
+  }
+  for (const f of listMdFiles(join(plugin.dir, 'rules/en'))) {
+    if (!existsSync(join(plugin.dir, 'rules', f))) {
+      fail(`${base}rules/en/${f}: 没有对应的默认规则 ${base}rules/${f}`);
+    }
   }
 }
 
@@ -200,12 +214,17 @@ for (const plugin of catalog.plugins) {
 for (const skill of catalog.skills.filter((s) => !s.plugin)) {
   if (!NAME_RE.test(skill.name)) fail(`skills/${skill.name}: 目录名必须是小写 kebab-case`);
   checkSkill(skill.file, skill.name);
+  if (skill.enFile) checkSkill(skill.enFile, skill.name);
   registerUnique(skillNames, skill.name, `skills/${skill.name}`, 'skill');
 }
 for (const rule of catalog.rules.filter((r) => !r.plugin)) {
   if (!NAME_RE.test(rule.name)) fail(`rules/${rule.name}.md: 文件名必须是小写 kebab-case`);
   checkRule(rule.file);
+  if (rule.enFile) checkRule(rule.enFile);
   registerUnique(ruleNames, rule.name, `rules/${rule.name}.md`, 'rule');
+}
+for (const f of listMdFiles(join(ROOT, 'rules/en'))) {
+  if (!existsSync(join(ROOT, 'rules', f))) fail(`rules/en/${f}: 没有对应的默认规则 rules/${f}`);
 }
 
 // 可安装单元重名（插件 vs 规则）

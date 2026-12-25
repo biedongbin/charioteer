@@ -25,7 +25,9 @@ plugins/<插件id>/
 ├── plugin.json                  # 可选：Antigravity (agy) 插件清单
 ├── README.md                    # 推荐：用途、依赖、使用前提
 ├── skills/<skill>/SKILL.md      # 可带 references/ scripts/ assets/
-└── rules/<rule>.md              # 可选
+├── skills/<skill>/SKILL.en.md   # 可选：英文版 skill（同名 skill 的翻译）
+├── rules/<rule>.md              # 可选：默认规则
+└── rules/en/<rule>.md           # 可选：同名规则的英文版
 ```
 
 - 插件目录内**不要**放 `.DS_Store`、`node_modules`、构建产物、个人配置文件。
@@ -44,12 +46,14 @@ description: 做什么 + 何时使用 + 何时不适用（触发条件写具体�
 ```
 
 - `name` 必须等于目录名；`description` 必须非空。
+- 可选英文版：同目录下放 `SKILL.en.md`（frontmatter 的 `name` 同样等于目录名，`description` 用英文）。CLI `--lang en` 时会用它覆盖安装后的 `SKILL.md`；`validate.mjs` 同样校验其 frontmatter。
 - 脚本/引用放 skill 目录下的 `scripts/`、`references/`、`assets/`，用相对自身脚本的路径定位，不写死本机路径。
 - 含脚本的 skill 必须在 `README.md` 写明依赖（node/python/CLI）、副作用（是否写文件、调远程接口）与失败处理。
 
 ## 4. Rule 规范
 
 - 位置：`rules/<规则名>.md`（独立）或 `plugins/<id>/rules/<规则名>.md`。
+- 可选英文版：与默认规则同目录下的 `en/<规则名>.md`（如 `rules/en/workflow.md`），必须有对应的默认规则；`validate.mjs` 校验其 frontmatter 与孤儿翻译文件。
 - 顶部 frontmatter 必填 `description`；可加 `trigger: always_on`（DSH 等宿主）或 `paths`（Claude Code）。
 - 一条规则只说一件事；建议短小可执行。
 - 规则正文不要引用个人绝对路径（`/Users/...`、`/home/...`）。
@@ -89,6 +93,7 @@ description: 做什么 + 何时使用 + 何时不适用（触发条件写具体�
 node scripts/validate.mjs     # 或 npm run validate
 node scripts/ch.mjs list      # 看 catalog 是否识别
 node scripts/ch.mjs install <名称> --host all --scope project --project /tmp/test
+node scripts/ch.mjs install <名称> --host all --scope project --project /tmp/test --lang en
 ```
 
 有 Claude Code 本机环境时还可以执行：
@@ -109,3 +114,5 @@ claude plugin validate .
 | 通用 agents | `~/.agents/skills` / `<p>/.agents/skills` | `~/.agents/AGENTS.md` 区块 / `<p>/AGENTS.md` 区块 |
 
 `AGENTS.md` 区块用 `<!-- ch:rule:<name>:start -->` / `<!-- ch:rule:<name>:end -->` 包裹，重复安装原地更新；卸载时删除对应区块。
+
+语言选择：`--lang zh|en|auto`（默认 auto：`CHARIOTEER_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG`；`zh*` → 中文，其余已设置 → 英文，均未设置 → 中文）。没有英文版的 rule/skill 会回退到默认文件。

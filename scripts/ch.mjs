@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog, stripFrontmatter } from './catalog.mjs';
 
@@ -24,7 +24,7 @@ const USAGE = `charioteer — 跨宿主 AI Agent 插件市场 CLI
 用法：
   node scripts/ch.mjs list [--json]
   node scripts/ch.mjs info <名称>
-  node scripts/ch.mjs install <名称...> [--host <宿主>] [--scope user|project] [--project <目录>] [--force]
+  node scripts/ch.mjs install <名称...> [--host <宿主>] [--scope user|project] [--project <目录>] [--lang zh|en|auto] [--force]
   node scripts/ch.mjs uninstall <名称...> [--host <宿主>] [--scope user|project] [--project <目录>]
   node scripts/ch.mjs validate
 
@@ -32,6 +32,8 @@ const USAGE = `charioteer — 跨宿主 AI Agent 插件市场 CLI
   --host      目标宿主，逗号分隔：claude,codex,opencode,agy,dsh,agents，或 all（默认 claude）
   --scope     user（默认，装到本机用户目录）或 project（装到目标项目）
   --project   project 作用域下的项目根目录，默认当前目录
+  --lang      规则/技能文档语言：zh|en|auto（默认 auto：CHARIOTEER_LANG > LC_ALL > LC_MESSAGES > LANG；
+              zh* → zh，其余已设置 → en，未设置 → zh）
   --force     覆盖已存在的同名 skill / rule（旧文件改名为 *.bak-<时间戳>）
   --json      list 输出 JSON
 
@@ -45,6 +47,7 @@ const USAGE = `charioteer — 跨宿主 AI Agent 插件市场 CLI
 
 示例：
   node scripts/ch.mjs install flash-rules --host all --scope user
+  node scripts/ch.mjs install flash-rules --host all --scope user --lang en
   node scripts/ch.mjs install flash-rules --host claude --scope project --project .
   node scripts/ch.mjs install retell --host claude --scope user
   node scripts/ch.mjs install workflow --host codex --scope project --project .
@@ -55,12 +58,41 @@ function fail(msg) {
   process.exit(2);
 }
 
+function normalizeLang(raw) {
+  const s = String(raw).toLowerCase();
+  if (s === 'auto') return 'auto';
+  if (s === 'zh' || s.startsWith('zh-') || s.startsWith('zh_')) return 'zh';
+  if (s === 'en' || s.startsWith('en-') || s.startsWith('en_')) return 'en';
+  fail(`--lang 只能是 zh|en|auto，收到 "${raw}"`);
+}
+
+function resolveLang(lang) {
+  if (lang !== 'auto') return lang;
+  const env =
+    process.env.CHARIOTEER_LANG ||
+    process.env.LC_ALL ||
+    process.env.LC_MESSAGES ||
+    process.env.LANG ||
+    '';
+  if (/^zh/i.test(env)) return 'zh';
+  if (env.trim()) return 'en';
+  return 'zh';
+}
+
 function parseArgs(argv) {
-  const opts = { host: 'claude', hosts: [], scope: 'user', project: process.cwd(), force: false, json: false };
+  const opts = {
+    host: 'claude',
+    hosts: [],
+    scope: 'user',
+    project: process.cwd(),
+    lang: 'auto',
+    force: false,
+    json: false,
+  };
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--host' || a === '--scope' || a === '--project') {
+    if (a === '--host' || a === '--scope' || a === '--project' || a === '--lang') {
       const v = argv[++i];
       if (!v) fail(`${a} 缺少参数值`);
       opts[a.slice(2)] = v;
@@ -77,6 +109,7 @@ function parseArgs(argv) {
     }
   }
   if (!['user', 'project'].includes(opts.scope)) fail('--scope 只能是 user|project');
+  opts.lang = normalizeLang(opts.lang);
   const rawHosts = opts.host.toLowerCase() === 'all' ? ALL_HOSTS : opts.host.toLowerCase().split(',');
   const hosts = [...new Set(rawHosts.map((s) => s.trim()).filter(Boolean))];
   for (const h of hosts) {
@@ -185,10 +218,19 @@ function escRe(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function installSkill(skill, destRoot, stamp, force, stats) {
+function installSkill(skill, destRoot, stamp, force, stats, lang) {
   const dest = join(destRoot, skill.name);
   if (stats.skills.has(dest)) return;
   stats.skills.add(dest);
+  const copyInto = (target) => {
+    cpSync(skill.dir, target, {
+      recursive: true,
+      filter: (src) => basename(src) !== 'SKILL.en.md',
+    });
+    if (lang === 'en' && skill.enFile) {
+      writeFileSync(join(target, 'SKILL.md'), readFileSync(skill.enFile));
+    }
+  };
   if (existsSync(dest)) {
     if (!force) {
       console.log(`  [skip] skill ${skill.name} 已存在：${dest}（加 --force 覆盖）`);
@@ -197,13 +239,13 @@ function installSkill(skill, destRoot, stamp, force, stats) {
     }
     const bak = backupPath(dest, stamp);
     renameSync(dest, bak);
-    cpSync(skill.dir, dest, { recursive: true });
+    copyInto(dest);
     console.log(`  [ok]   skill ${skill.name} -> ${dest}（旧目录已备份为 ${bak}）`);
     stats.installed++;
     return;
   }
   mkdirSync(destRoot, { recursive: true });
-  cpSync(skill.dir, dest, { recursive: true });
+  copyInto(dest);
   console.log(`  [ok]   skill ${skill.name} -> ${dest}`);
   stats.installed++;
 }
@@ -335,10 +377,14 @@ if (cmd === 'info') {
   if (unit.kind === 'plugin') {
     console.log(`skills: ${unit.skills.map((s) => s.name).join(', ') || '-'}`);
     console.log(`rules:  ${unit.rules.map((r) => r.name).join(', ') || '-'}`);
+    const hasEn = [...unit.skills, ...unit.rules].some((x) => x.enFile);
+    console.log(`langs:  ${hasEn ? 'zh, en' : 'zh'}`);
     console.log(`dir:    ${unit.unit.dir}`);
   } else if (unit.kind === 'skill') {
+    console.log(`langs:  ${unit.unit.enFile ? 'zh, en' : 'zh'}`);
     console.log(`dir:    ${unit.unit.dir}`);
   } else {
+    console.log(`langs:  ${unit.unit.enFile ? 'zh, en' : 'zh'}`);
     console.log(`file:   ${unit.unit.file}`);
   }
   process.exit(0);
@@ -355,15 +401,18 @@ const targets = opts.hosts.map((h) => hostTarget(h, opts.scope, opts.project));
 const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
 
 if (cmd === 'install') {
+  const lang = resolveLang(opts.lang);
   const stats = { installed: 0, skipped: 0, skills: new Set(), ruleFiles: new Set(), ruleBlocks: new Set() };
+  console.log(`文档语言：${lang}`);
   for (const name of names) {
     const unit = resolveUnit(name, idx);
     if (!unit) fail(`未找到 "${name}"，可安装：${knownNames(idx)}`);
     for (const t of targets) {
-      for (const skill of unit.skills) installSkill(skill, t.skillsDir, stamp, opts.force, stats);
+      for (const skill of unit.skills) installSkill(skill, t.skillsDir, stamp, opts.force, stats, lang);
       for (const rule of unit.rules) {
-        if (t.ruleSink.type === 'files') installRuleFile(rule, t.ruleSink.dir, stamp, opts.force, stats);
-        else upsertRuleBlock(t.ruleSink.file, rule, stats);
+        const localized = lang === 'en' && rule.enFile ? { ...rule, file: rule.enFile } : rule;
+        if (t.ruleSink.type === 'files') installRuleFile(localized, t.ruleSink.dir, stamp, opts.force, stats);
+        else upsertRuleBlock(t.ruleSink.file, localized, stats);
       }
     }
   }

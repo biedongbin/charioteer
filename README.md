@@ -2,6 +2,8 @@
 
 <p align="center"><b>御</b> · 个人 AI Agent 插件市场 · skills / rules / plugins 的统一分发</p>
 
+<p align="center"><a href="README.en.md">English</a> · 中文</p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Antigravity%20%7C%20DSH-blue" alt="hosts">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
@@ -44,6 +46,8 @@ codex plugin marketplace add biedongbin/charioteer
 codex plugin add flash-rules@charioteer
 ```
 
+> 原生插件市场安装会加载插件内的 `retell` skill；4 条 rules 请用下方 CLI 安装（CLI 会按宿主写入 `rules/` 或 `AGENTS.md`）。
+
 ### 方式二：CLI 直装（全部宿主，skills + rules）
 
 ```bash
@@ -53,6 +57,9 @@ node scripts/ch.mjs list
 
 # 装到所有宿主（claude / codex / opencode / agy / dsh）
 node scripts/ch.mjs install flash-rules --host all --scope project --project /path/to/your-repo
+
+# 指定规则/技能文档语言：zh | en | auto（默认 auto：按 CHARIOTEER_LANG / LANG 识别）
+node scripts/ch.mjs install flash-rules --host all --scope project --project /path/to/your-repo --lang en
 
 # 只装 Claude Code（用户级）
 node scripts/ch.mjs install flash-rules --host claude --scope user
@@ -65,7 +72,9 @@ node scripts/ch.mjs install workflow --host codex --scope project --project .
 node scripts/ch.mjs uninstall flash-rules --host all --scope project --project /path/to/your-repo
 ```
 
-CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.md`，在 Codex / OpenCode / DSH 写入 `AGENTS.md` 的托管区块（`<!-- ch:rule:<name>:start -->`），重复安装原地更新。
+CLI 行为：skills 复制目录（`--lang en` 时用 `SKILL.en.md` 生成英文 `SKILL.md`）；rules 按 `--lang` 选择中文原文或 `rules/en/<name>.md` 英文版；rules 在 Claude / AGY 写入 `rules/<name>.md`，在 Codex / OpenCode / DSH 写入 `AGENTS.md` 的托管区块（`<!-- ch:rule:<name>:start -->`），重复安装原地更新。
+
+语言规则：`--lang auto`（默认）依次读取 `CHARIOTEER_LANG` → `LC_ALL` → `LC_MESSAGES` → `LANG`；`zh*` 取中文，其余已设置取英文，均未设置取中文。切换语言重装文件型 rule 需加 `--force`。
 
 可选参数：`--force`（覆盖已存在文件，旧文件备份为 `*.bak-<时间戳>`）、`info <名称>`、`--json`。
 
@@ -74,6 +83,7 @@ CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.m
 个人和团队的 AI 配置越攒越多：一堆 skill、一堆 rule，散落在 `.claude/`、`.agents/`、`AGENTS.md` 里，换一个 agent 就要重新拷一遍。`charioteer` 把它们收敛成一个 Git 仓库：
 
 - **写一次，处处可装**：同一份 skill 目录 / rule 文件，按宿主约定落到对应位置。
+- **中英双语自适应**：rule 可带 `rules/en/<name>.md` 英文版、skill 可带 `SKILL.en.md`；`--lang en` 或按 `CHARIOTEER_LANG` / `LANG` 自动选择，未设置时默认中文。
 - **原生市场兼容**：Claude Code 与 Codex 可以直接用官方插件市场命令安装。
 - **可校验**：`node scripts/validate.mjs`（CI 自动跑）机械检查清单、清单一致性、frontmatter、命名冲突、个人路径泄露。
 - **可扩展**：新增宿主只需在 CLI 的 `hostTarget()` 里加一个映射。
@@ -85,6 +95,7 @@ CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.m
 - 插件：`plugins/<id>/` + 双宿主 `plugin.json` + `skills/` / `rules/`，并登记到两个 `marketplace.json`
 - 独立 skill：`skills/<name>/SKILL.md`
 - 独立 rule：`rules/<name>.md`
+- 可选英文版：`rules/en/<name>.md`、`skills/<name>/SKILL.en.md`（与默认文件同名）
 
 ## Roadmap
 
@@ -95,9 +106,10 @@ CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.m
 
 ## Flash Rules 文档
 
-- [flash-rules 插件说明](plugins/flash-rules/README.md)
+- [flash-rules 插件说明](plugins/flash-rules/README.md)（[English](plugins/flash-rules/README.en.md)）
 - [长任务失效模式 → 规则对照](docs/failure-modes.md)
 - [语音指令示例](examples/voice-instructions.md)
+- [English README](README.en.md)
 
 ## License
 

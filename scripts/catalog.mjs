@@ -52,14 +52,28 @@ function listMd(dir) {
 function makeSkill(dir, name, plugin = null) {
   const file = join(dir, name, 'SKILL.md');
   if (!existsSync(file)) return null;
+  const enFile = join(dir, name, 'SKILL.en.md');
   const fm = parseFrontmatter(readFileSync(file, 'utf8')) || {};
-  return { name, dir: join(dir, name), file, description: fm.description || '', plugin };
+  return {
+    name,
+    dir: join(dir, name),
+    file,
+    enFile: existsSync(enFile) ? enFile : null,
+    description: fm.description || '',
+    plugin,
+  };
 }
 
-function makeRule(file, plugin = null) {
+function makeRule(file, plugin = null, enFile = null) {
   const name = file.split('/').pop().replace(/\.md$/, '');
   const fm = parseFrontmatter(readFileSync(file, 'utf8')) || {};
-  return { name, file, description: fm.description || '', plugin };
+  return {
+    name,
+    file,
+    enFile: enFile && existsSync(enFile) ? enFile : null,
+    description: fm.description || '',
+    plugin,
+  };
 }
 
 // 扫描 plugins/、skills/、rules/，得到可安装单元
@@ -74,8 +88,9 @@ export function loadCatalog() {
     const pluginSkills = listDirs(join(dir, 'skills'))
       .map((n) => makeSkill(join(dir, 'skills'), n, id))
       .filter(Boolean);
-    const pluginRules = listMd(join(dir, 'rules')).map((f) =>
-      makeRule(join(dir, 'rules', f), id),
+    const rulesDir = join(dir, 'rules');
+    const pluginRules = listMd(rulesDir).map((f) =>
+      makeRule(join(rulesDir, f), id, join(rulesDir, 'en', f)),
     );
     let manifest = {};
     const manifestFile = join(dir, '.claude-plugin/plugin.json');
@@ -103,7 +118,7 @@ export function loadCatalog() {
     if (s) skills.push(s);
   }
   for (const f of listMd(join(ROOT, 'rules'))) {
-    rules.push(makeRule(join(ROOT, 'rules', f), null));
+    rules.push(makeRule(join(ROOT, 'rules', f), null, join(ROOT, 'rules', 'en', f)));
   }
 
   return { plugins, skills, rules };

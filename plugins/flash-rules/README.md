@@ -1,5 +1,7 @@
 # flash-rules — 给 Flash 模型的长任务纪律包
 
+[English](README.en.md) · 中文
+
 > **Flash 模型不缺智商，缺纪律。**
 
 `flash-rules` 是 [charioteer](../../README.md) 的第一个插件：把团队真实使用数月的 agent 规则（脱敏后）打包成 **1 个 skill + 4 条 rule**，专治 DeepSeek Flash / Gemini Flash 这类便宜、快的模型在长任务里的纪律问题。
@@ -34,9 +36,14 @@
 # 装到所有宿主（claude / codex / opencode / agy / dsh）
 node scripts/ch.mjs install flash-rules --host all --scope project --project /path/to/your-repo
 
+# 英文版规则/技能文档
+node scripts/ch.mjs install flash-rules --host all --scope project --project /path/to/your-repo --lang en
+
 # 只装 Claude Code（用户级）
 node scripts/ch.mjs install flash-rules --host claude --scope user
 ```
+
+语言：默认中文原文；英文版位于 [`rules/en/`](rules/en/) 与 [`skills/retell/SKILL.en.md`](skills/retell/SKILL.en.md)，用 `--lang en` 或 `auto`（按 `CHARIOTEER_LANG` / `LANG` 识别）安装。
 
 ### 通过宿主原生插件市场
 
