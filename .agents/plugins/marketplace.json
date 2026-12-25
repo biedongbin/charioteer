@@ -1,7 +1,7 @@
 {
-  "name": "agent-market",
+  "name": "charioteer",
   "interface": {
-    "displayName": "Agent Market"
+    "displayName": "Charioteer"
   },
   "plugins": [
     {

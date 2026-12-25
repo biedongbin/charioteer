@@ -1,6 +1,6 @@
 # 上架与贡献规则
 
-本文件是 `agent-market` 的共享约定。向本仓库提交 skill / rule 即视为同意以下规则；`scripts/validate.mjs` 与 GitHub Actions 会机械校验可自动检查的部分。
+本文件是 `charioteer` 的共享约定。向本仓库提交 skill / rule 即视为同意以下规则；`scripts/validate.mjs` 与 GitHub Actions 会机械校验可自动检查的部分。
 
 ## 1. 两种贡献物
 
@@ -66,7 +66,7 @@ description: 做什么 + 何时使用 + 何时不适用（触发条件写具体�
   "source": "./plugins/<插件id>",
   "description": "<一句话说明>",
   "category": "workflow",
-  "tags": ["agent-market"]
+  "tags": ["charioteer"]
 }
 ```
 
@@ -77,7 +77,7 @@ description: 做什么 + 何时使用 + 何时不适用（触发条件写具体�
   "name": "<插件id>",
   "source": { "source": "local", "path": "./plugins/<插件id>" },
   "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
-  "keywords": ["agent-market"]
+  "keywords": ["charioteer"]
 }
 ```
 
@@ -87,8 +87,8 @@ description: 做什么 + 何时使用 + 何时不适用（触发条件写具体�
 
 ```bash
 node scripts/validate.mjs     # 或 npm run validate
-node scripts/am.mjs list      # 看 catalog 是否识别
-node scripts/am.mjs install <名称> --host all --scope project --project /tmp/test
+node scripts/ch.mjs list      # 看 catalog 是否识别
+node scripts/ch.mjs install <名称> --host all --scope project --project /tmp/test
 ```
 
 有 Claude Code 本机环境时还可以执行：
@@ -108,4 +108,4 @@ claude plugin validate .
 | DeepSeek Harness | `~/.dsh/skills` / `<p>/.agents/skills` | `~/.dsh/AGENTS.md` 区块 / `<p>/.agents/rules/*.md` |
 | 通用 agents | `~/.agents/skills` / `<p>/.agents/skills` | `~/.agents/AGENTS.md` 区块 / `<p>/AGENTS.md` 区块 |
 
-`AGENTS.md` 区块用 `<!-- am:rule:<name>:start -->` / `<!-- am:rule:<name>:end -->` 包裹，重复安装原地更新；卸载时删除对应区块。
+`AGENTS.md` 区块用 `<!-- ch:rule:<name>:start -->` / `<!-- ch:rule:<name>:end -->` 包裹，重复安装原地更新；卸载时删除对应区块。

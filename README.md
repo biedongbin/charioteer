@@ -1,6 +1,6 @@
-<h1 align="center">agent-market</h1>
+<h1 align="center">Charioteer</h1>
 
-<p align="center"><b>个人 AI Agent 插件市场</b> · skills / rules / plugins 的统一分发</p>
+<p align="center"><b>御</b> · 个人 AI Agent 插件市场 · skills / rules / plugins 的统一分发</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Antigravity%20%7C%20DSH-blue" alt="hosts">
@@ -9,6 +9,8 @@
 
 > 没有服务端、没有门户：**Git 仓库 + 双宿主官方市场清单 + 一个零依赖 CLI**。
 > 一份 skill / rule 写一次，装到 Claude Code、Codex、OpenCode、Antigravity (agy)、DeepSeek Harness (DSH)。
+>
+> 名字取自「御」：御者（Charioteer）握缰驭马——规则是缰绳，模型是马，御者是理性。
 
 ## 当前上架
 
@@ -34,42 +36,42 @@
 
 ```bash
 # Claude Code
-claude plugin marketplace add biedongbin/agent-market
-claude plugin install flash-rules@agent-market
+claude plugin marketplace add biedongbin/charioteer
+claude plugin install flash-rules@charioteer
 
 # Codex（安装后开新会话）
-codex plugin marketplace add biedongbin/agent-market
-codex plugin add flash-rules@agent-market
+codex plugin marketplace add biedongbin/charioteer
+codex plugin add flash-rules@charioteer
 ```
 
 ### 方式二：CLI 直装（全部宿主，skills + rules）
 
 ```bash
-git clone https://github.com/biedongbin/agent-market.git
-cd agent-market
-node scripts/am.mjs list
+git clone https://github.com/biedongbin/charioteer.git
+cd charioteer
+node scripts/ch.mjs list
 
 # 装到所有宿主（claude / codex / opencode / agy / dsh）
-node scripts/am.mjs install flash-rules --host all --scope project --project /path/to/your-repo
+node scripts/ch.mjs install flash-rules --host all --scope project --project /path/to/your-repo
 
 # 只装 Claude Code（用户级）
-node scripts/am.mjs install flash-rules --host claude --scope user
+node scripts/ch.mjs install flash-rules --host claude --scope user
 
 # 只装某个 skill 或单条 rule
-node scripts/am.mjs install retell --host claude --scope user
-node scripts/am.mjs install workflow --host codex --scope project --project .
+node scripts/ch.mjs install retell --host claude --scope user
+node scripts/ch.mjs install workflow --host codex --scope project --project .
 
 # 卸载
-node scripts/am.mjs uninstall flash-rules --host all --scope project --project /path/to/your-repo
+node scripts/ch.mjs uninstall flash-rules --host all --scope project --project /path/to/your-repo
 ```
 
-CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.md`，在 Codex / OpenCode / DSH 写入 `AGENTS.md` 的托管区块（`<!-- am:rule:<name>:start -->`），重复安装原地更新。
+CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.md`，在 Codex / OpenCode / DSH 写入 `AGENTS.md` 的托管区块（`<!-- ch:rule:<name>:start -->`），重复安装原地更新。
 
 可选参数：`--force`（覆盖已存在文件，旧文件备份为 `*.bak-<时间戳>`）、`info <名称>`、`--json`。
 
 ## 为什么做这个
 
-个人和团队的 AI 配置越攒越多：一堆 skill、一堆 rule，散落在 `.claude/`、`.agents/`、`AGENTS.md` 里，换一个 agent 就要重新拷一遍。`agent-market` 把它们收敛成一个 Git 仓库：
+个人和团队的 AI 配置越攒越多：一堆 skill、一堆 rule，散落在 `.claude/`、`.agents/`、`AGENTS.md` 里，换一个 agent 就要重新拷一遍。`charioteer` 把它们收敛成一个 Git 仓库：
 
 - **写一次，处处可装**：同一份 skill 目录 / rule 文件，按宿主约定落到对应位置。
 - **原生市场兼容**：Claude Code 与 Codex 可以直接用官方插件市场命令安装。
@@ -87,7 +89,7 @@ CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.m
 ## Roadmap
 
 - [ ] 支持 Cursor（`.cursor/rules/*.mdc`）与 Gemini CLI
-- [ ] 规则/插件版本与更新提示（`am outdated` / `am update`）
+- [ ] 规则/插件版本与更新提示（`ch outdated` / `ch update`）
 - [ ] 在线目录页（GitHub Pages，自动从 catalog 生成）
 - [ ] 上架更多个人 skill：`deep-audit`、`skill-health` 等
 

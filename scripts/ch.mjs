@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// agent-market CLI：把市场里的 plugins / skills / rules 直装到多个 AI coding agent（零依赖）
+// charioteer CLI：把市场里的 plugins / skills / rules 直装到多个 AI coding agent（零依赖）
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -19,14 +19,14 @@ import { loadCatalog, stripFrontmatter } from './catalog.mjs';
 const ALL_HOSTS = ['claude', 'codex', 'opencode', 'agy', 'dsh'];
 const VALID_HOSTS = [...ALL_HOSTS, 'agents'];
 
-const USAGE = `agent-market — 跨宿主 AI Agent 插件市场 CLI
+const USAGE = `charioteer — 跨宿主 AI Agent 插件市场 CLI
 
 用法：
-  node scripts/am.mjs list [--json]
-  node scripts/am.mjs info <名称>
-  node scripts/am.mjs install <名称...> [--host <宿主>] [--scope user|project] [--project <目录>] [--force]
-  node scripts/am.mjs uninstall <名称...> [--host <宿主>] [--scope user|project] [--project <目录>]
-  node scripts/am.mjs validate
+  node scripts/ch.mjs list [--json]
+  node scripts/ch.mjs info <名称>
+  node scripts/ch.mjs install <名称...> [--host <宿主>] [--scope user|project] [--project <目录>] [--force]
+  node scripts/ch.mjs uninstall <名称...> [--host <宿主>] [--scope user|project] [--project <目录>]
+  node scripts/ch.mjs validate
 
 参数：
   --host      目标宿主，逗号分隔：claude,codex,opencode,agy,dsh,agents，或 all（默认 claude）
@@ -44,10 +44,10 @@ const USAGE = `agent-market — 跨宿主 AI Agent 插件市场 CLI
   agents    任意读取 .agents/skills + AGENTS.md 的 agent：skills -> ~/.agents/skills（或 <p>/.agents/skills），rules -> AGENTS.md 区块
 
 示例：
-  node scripts/am.mjs install flash-rules --host all --scope user
-  node scripts/am.mjs install flash-rules --host claude --scope project --project .
-  node scripts/am.mjs install retell --host claude --scope user
-  node scripts/am.mjs install workflow --host codex --scope project --project .
+  node scripts/ch.mjs install flash-rules --host all --scope user
+  node scripts/ch.mjs install flash-rules --host claude --scope project --project .
+  node scripts/ch.mjs install retell --host claude --scope user
+  node scripts/ch.mjs install workflow --host codex --scope project --project .
 `;
 
 function fail(msg) {
@@ -236,8 +236,8 @@ function upsertRuleBlock(agentsFile, rule, stats) {
   if (stats.ruleBlocks.has(key)) return;
   stats.ruleBlocks.add(key);
   const content = readFileSync(rule.file, 'utf8');
-  const start = `<!-- am:rule:${rule.name}:start -->`;
-  const end = `<!-- am:rule:${rule.name}:end -->`;
+  const start = `<!-- ch:rule:${rule.name}:start -->`;
+  const end = `<!-- ch:rule:${rule.name}:end -->`;
   const body = stripFrontmatter(content).trim();
   const block = `${start}\n## Rule: ${rule.name}\n\n${body}\n${end}`;
   const old = existsSync(agentsFile) ? readFileSync(agentsFile, 'utf8') : '';
@@ -260,8 +260,8 @@ function removeRuleBlock(agentsFile, name, stats) {
   stats.ruleBlocks.add(key);
   if (!existsSync(agentsFile)) return;
   const old = readFileSync(agentsFile, 'utf8');
-  const start = `<!-- am:rule:${name}:start -->`;
-  const end = `<!-- am:rule:${name}:end -->`;
+  const start = `<!-- ch:rule:${name}:start -->`;
+  const end = `<!-- ch:rule:${name}:end -->`;
   const re = new RegExp(`\\n?${escRe(start)}[\\s\\S]*?${escRe(end)}\\n?`);
   if (!re.test(old)) return;
   let next = old.replace(re, '\n');
@@ -273,7 +273,7 @@ function removeRuleBlock(agentsFile, name, stats) {
 }
 
 function printList(catalog) {
-  console.log('可安装单元（agent-market）\n');
+  console.log('可安装单元（charioteer）\n');
   if (catalog.plugins.length) {
     console.log('PLUGIN');
     for (const p of catalog.plugins) {
@@ -300,7 +300,7 @@ function printList(catalog) {
     }
     console.log('');
   }
-  console.log('用法：node scripts/am.mjs install <名称> --host claude|codex|opencode|agy|dsh|all [--scope user|project]');
+  console.log('用法：node scripts/ch.mjs install <名称> --host claude|codex|opencode|agy|dsh|all [--scope user|project]');
 }
 
 const { opts, pos } = parseArgs(process.argv.slice(2));
@@ -326,7 +326,7 @@ if (cmd === 'validate') {
 }
 
 if (cmd === 'info') {
-  if (!names.length) fail('用法：am info <名称>');
+  if (!names.length) fail('用法：ch info <名称>');
   const unit = resolveUnit(names[0], idx);
   if (!unit) fail(`未找到 "${names[0]}"，可安装：${knownNames(idx)}`);
   console.log(`${unit.unit.name}  (${unit.kind})`);

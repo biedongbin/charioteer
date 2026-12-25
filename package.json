@@ -1,16 +1,16 @@
 {
-  "name": "agent-market",
+  "name": "charioteer",
   "version": "0.2.0",
   "private": true,
   "description": "个人 AI Agent 插件市场：Skills / Rules 统一分发，兼容 Claude Code、Codex、OpenCode、Antigravity (agy) 与 DeepSeek Harness",
   "type": "module",
   "bin": {
-    "agent-market": "scripts/am.mjs",
-    "am": "scripts/am.mjs"
+    "charioteer": "scripts/ch.mjs",
+    "ch": "scripts/ch.mjs"
   },
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "list": "node scripts/am.mjs list"
+    "list": "node scripts/ch.mjs list"
   },
   "engines": {
     "node": ">=18"

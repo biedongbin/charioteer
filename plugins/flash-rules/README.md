@@ -2,7 +2,7 @@
 
 > **Flash 模型不缺智商，缺纪律。**
 
-`flash-rules` 是 [agent-market](../../README.md) 的第一个插件：把团队真实使用数月的 agent 规则（脱敏后）打包成 **1 个 skill + 4 条 rule**，专治 DeepSeek Flash / Gemini Flash 这类便宜、快的模型在长任务里的纪律问题。
+`flash-rules` 是 [charioteer](../../README.md) 的第一个插件：把团队真实使用数月的 agent 规则（脱敏后）打包成 **1 个 skill + 4 条 rule**，专治 DeepSeek Flash / Gemini Flash 这类便宜、快的模型在长任务里的纪律问题。
 
 ## 五条核心纪律
 
@@ -28,32 +28,32 @@
 
 ## 安装
 
-### 通过 agent-market（推荐，五宿主通用）
+### 通过 charioteer（推荐，五宿主通用）
 
 ```bash
 # 装到所有宿主（claude / codex / opencode / agy / dsh）
-node scripts/am.mjs install flash-rules --host all --scope project --project /path/to/your-repo
+node scripts/ch.mjs install flash-rules --host all --scope project --project /path/to/your-repo
 
 # 只装 Claude Code（用户级）
-node scripts/am.mjs install flash-rules --host claude --scope user
+node scripts/ch.mjs install flash-rules --host claude --scope user
 ```
 
 ### 通过宿主原生插件市场
 
 ```bash
 # Claude Code
-claude plugin marketplace add biedongbin/agent-market
-claude plugin install flash-rules@agent-market
+claude plugin marketplace add biedongbin/charioteer
+claude plugin install flash-rules@charioteer
 
 # Codex（安装后开新会话）
-codex plugin marketplace add biedongbin/agent-market
-codex plugin add flash-rules@agent-market
+codex plugin marketplace add biedongbin/charioteer
+codex plugin add flash-rules@charioteer
 ```
 
 ### 只装 Retell skill
 
 ```bash
-node scripts/am.mjs install retell --host claude --scope user
+node scripts/ch.mjs install retell --host claude --scope user
 ```
 
 ## 30 秒上手：语音写代码
