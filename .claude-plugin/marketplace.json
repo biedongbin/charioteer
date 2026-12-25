@@ -1,0 +1,26 @@
+{
+  "name": "agent-market",
+  "owner": {
+    "name": "biedongbin"
+  },
+  "description": "个人 AI Agent 插件市场：统一分发 Skills 与 Rules，兼容 Claude Code、Codex、OpenCode、Antigravity (agy) 与 DeepSeek Harness。",
+  "metadata": {
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "flash-rules",
+      "source": "./plugins/flash-rules",
+      "description": "给 Flash 模型的长任务纪律包：Retell / Clarify / Racap / Roport / 复合指令解析 + 执行预算 + 安全 + 输出规范",
+      "category": "workflow",
+      "tags": [
+        "flash",
+        "deepseek",
+        "rules",
+        "retell",
+        "voice",
+        "workflow"
+      ]
+    }
+  ]
+}

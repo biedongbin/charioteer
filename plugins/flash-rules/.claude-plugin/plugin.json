@@ -1,0 +1,17 @@
+{
+  "name": "flash-rules",
+  "version": "0.2.0",
+  "description": "给 Flash 模型的长任务纪律包：Retell / Clarify / Racap / Roport / 复合指令解析 + 执行预算 + 安全 + 输出规范",
+  "author": {
+    "name": "biedongbin"
+  },
+  "license": "MIT",
+  "keywords": [
+    "flash",
+    "deepseek",
+    "rules",
+    "retell",
+    "voice",
+    "workflow"
+  ]
+}

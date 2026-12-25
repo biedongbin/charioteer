@@ -1,5 +1,6 @@
 ---
 trigger: always_on
+description: 工作流程纪律：Retell 任务复述 / Clarify 意图澄清 / Racap 目标回溯 / Roport 任务汇报 / 复合指令解析 / 决策权 / 禁止自动生成 / Worktree 边界
 ---
 
 # 工作流程规则

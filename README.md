@@ -1,105 +1,101 @@
-<h1 align="center">flash-rules</h1>
+<h1 align="center">agent-market</h1>
 
-<p align="center"><b>给 Flash 模型的长任务纪律包</b><br/>
-Long-horizon discipline rules for flash-class coding agents</p>
+<p align="center"><b>个人 AI Agent 插件市场</b> · skills / rules / plugins 的统一分发</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/for-DeepSeek%20Flash%20%7C%20Gemini%20Flash%20%7C%20mini%20models-blue" alt="for flash models">
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
-  <img src="https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20DSH%20%7C%20Codex%20%7C%20AGENTS.md-orange" alt="works with">
+  <img src="https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex%20%7C%20OpenCode%20%7C%20Antigravity%20%7C%20DSH-blue" alt="hosts">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="license">
 </p>
 
-> **Flash 模型不缺智商，缺纪律。**
->
-> 便宜、快的模型单步能力已经够用，长任务却常坏在纪律上：上下文一压缩就忘了原始目标；把「X 完成之后汇报 Y」当成 X 已完成；语音转写出现同音字也照做不误；修完一个 bug 还在反复验证停不下来。
->
-> `flash-rules` 把这些口头默契变成可触发的流程——让 DeepSeek Flash / Gemini Flash 这类模型在长任务里**不跑偏、不偷懒、不越权**。
+> 没有服务端、没有门户：**Git 仓库 + 双宿主官方市场清单 + 一个零依赖 CLI**。
+> 一份 skill / rule 写一次，装到 Claude Code、Codex、OpenCode、Antigravity (agy)、DeepSeek Harness (DSH)。
 
-## 五条核心纪律
+## 当前上架
 
-| 关键词 | 一句话 | 长任务里治什么 |
+| 名称 | 类型 | 内容 |
 |---|---|---|
-| **Retell** | 先复述，再动手 | 语音转写同音字、口语省略、多个动作连说 |
-| **Clarify** | 先问清，再猜 | 需求含糊时强行开工、方向从第一步就错 |
-| **Racap** | 定期回溯原始目标 | 多轮/压缩后忘记最初任务、越修越偏 |
-| **Roport** | 停下汇报，不硬干 | 卡住后继续瞎试、汇报写成流水账 |
-| **复合指令解析** | 「先 X 后 Y」是顺序指令，不是 X 已完成 | 把「X 完成了吗？」误判成「X 已完成」 |
+| [`flash-rules`](plugins/flash-rules/README.md) | 插件（plugin） | 给 Flash 模型的长任务纪律包：`retell` skill + 4 条规则（`workflow`、`execution-budget`、`safety`、`output`） |
 
-## 为什么是「规则」而不是 prompt
+## 宿主兼容矩阵
 
-规则文件会被 agent 自动加载，用户只需说一个**触发词**（如 `Retell`、`Racap`），模型就切换到确定的执行流程。不依赖模型记性，也不依赖用户每次重复长提示词。
+| 能力 | Claude Code | Codex | OpenCode | Antigravity (agy) | DeepSeek Harness |
+|---|---|---|---|---|---|
+| 官方插件市场 | `.claude-plugin/marketplace.json`<br>`claude plugin marketplace add` | `.agents/plugins/marketplace.json`<br>`codex plugin marketplace add` | — | `plugins/<name>/plugin.json` | — |
+| skills（用户级） | `~/.claude/skills` | `~/.agents/skills` | `~/.config/opencode/skills` | `~/.gemini/config/skills` | `~/.dsh/skills` |
+| skills（项目级） | `<p>/.claude/skills` | `<p>/.agents/skills` | `<p>/.opencode/skills` | `<p>/.agents/skills` | `<p>/.agents/skills` |
+| rules（用户级） | `~/.claude/rules/*.md` | `~/.codex/AGENTS.md` 区块 | `~/.config/opencode/AGENTS.md` 区块 | `~/.gemini/config/rules/*.md` | `~/.dsh/AGENTS.md` 区块 |
+| rules（项目级） | `<p>/.claude/rules/*.md` | `<p>/AGENTS.md` 区块 | `<p>/AGENTS.md` 区块 | `<p>/.agents/rules/*.md` | `<p>/.agents/rules/*.md` |
 
-## 里面有什么
+> 另有通用宿主 `agents`：`~/.agents/skills` 或 `<p>/.agents/skills` + `AGENTS.md` 区块，覆盖所有读取 `.agents/` 与 `AGENTS.md` 的 agent。
 
-| 文件 | 作用 |
-|---|---|
-| [`rules/workflow.md`](rules/workflow.md) | 核心纪律：Retell / Clarify / Racap / Roport / 复合指令解析 / 决策权 / 禁止自动生成 |
-| [`rules/execution-budget.md`](rules/execution-budget.md) | 工具往返预算、验证只爬一级、单次等待 ≤60 秒、超过 15 分钟必须心跳、同一症状 3 次无新假设就停 |
-| [`rules/safety.md`](rules/safety.md) | 删除走回收站、不擅自动 git、不提交配置文件、不越权写全局目录 |
-| [`rules/output.md`](rules/output.md) | 只展示关键变更、不贴文件全文、交付可复制的绝对路径 |
-| [`skills/retell/SKILL.md`](skills/retell/SKILL.md) | 把 Retell 做成可调用的 skill，专治语音指令 |
-| [`docs/failure-modes.md`](docs/failure-modes.md) | 长任务失效模式 → 对应规则的对照 |
-| [`examples/voice-instructions.md`](examples/voice-instructions.md) | 语音指令示例（同音字、连说、复合指令） |
+## 快速开始
 
-## 安装
-
-安装脚本无第三方依赖，纯 bash：
+### 方式一：宿主原生插件市场（Claude Code / Codex）
 
 ```bash
-# Claude Code · 用户级（~/.claude/rules/）
-./install.sh --target claude --scope user
+# Claude Code
+claude plugin marketplace add biedongbin/agent-market
+claude plugin install flash-rules@agent-market
 
-# Claude Code · 项目级（<project>/.claude/rules/）
-./install.sh --target claude --scope project --dir /path/to/project
-
-# DeepSeek Harness · 项目级（<project>/.agents/rules/）
-./install.sh --target dsh --scope project --dir /path/to/project
-
-# 任意读取 AGENTS.md 的 agent（Codex / Cursor / 其他）· 追加到 AGENTS.md
-./install.sh --target agents --scope project --dir /path/to/project
-
-# 顺带安装 Retell skill
-./install.sh --target claude --scope user --with-skill
+# Codex（安装后开新会话）
+codex plugin marketplace add biedongbin/agent-market
+codex plugin add flash-rules@agent-market
 ```
 
-手动安装：把 `rules/` 下的 `.md` 复制到对应目录即可。
+### 方式二：CLI 直装（全部宿主，skills + rules）
 
-> 在 DeepSeek Harness 里复用 Claude 配置：配合 [dsh-claude-compat](https://github.com/biedongbin/dsh-claude-compat) 可直接读取 `~/.claude/rules/`。
+```bash
+git clone https://github.com/biedongbin/agent-market.git
+cd agent-market
+node scripts/am.mjs list
 
-## 30 秒上手：语音写代码
+# 装到所有宿主（claude / codex / opencode / agy / dsh）
+node scripts/am.mjs install flash-rules --host all --scope project --project /path/to/your-repo
 
-语音输入最常见的坏法：
+# 只装 Claude Code（用户级）
+node scripts/am.mjs install flash-rules --host claude --scope user
 
-> 🎙️ 「把发布分支核到地府，然后跑一下单测，跑完告诉我」
+# 只装某个 skill 或单条 rule
+node scripts/am.mjs install retell --host claude --scope user
+node scripts/am.mjs install workflow --host codex --scope project --project .
 
-直接执行 → 模型可能把「核到地府」当字面意思，开始搜索「地府」。
-正确姿势是加一个 `Retell`：
+# 卸载
+node scripts/am.mjs uninstall flash-rules --host all --scope project --project /path/to/your-repo
+```
 
-> 🎙️ 「把发布分支核到地府，然后跑一下单测，跑完告诉我 **Retell**」
+CLI 行为：skills 复制目录；rules 在 Claude / AGY 写入 `rules/<name>.md`，在 Codex / OpenCode / DSH 写入 `AGENTS.md` 的托管区块（`<!-- am:rule:<name>:start -->`），重复安装原地更新。
 
-模型只复述、不动手：
+可选参数：`--force`（覆盖已存在文件，旧文件备份为 `*.bak-<时间戳>`）、`info <名称>`、`--json`。
 
-> 你的要求是：
-> - 把发布分支「合到 dev」（我猜「核到地府」是语音同音字，请确认）
-> - 跑单元测试
-> - 跑完汇报结果
-> 确认后我再开始。对吗？
+## 为什么做这个
 
-更多例子见 [examples/voice-instructions.md](examples/voice-instructions.md)。
+个人和团队的 AI 配置越攒越多：一堆 skill、一堆 rule，散落在 `.claude/`、`.agents/`、`AGENTS.md` 里，换一个 agent 就要重新拷一遍。`agent-market` 把它们收敛成一个 Git 仓库：
 
-## 推荐组合
+- **写一次，处处可装**：同一份 skill 目录 / rule 文件，按宿主约定落到对应位置。
+- **原生市场兼容**：Claude Code 与 Codex 可以直接用官方插件市场命令安装。
+- **可校验**：`node scripts/validate.mjs`（CI 自动跑）机械检查清单、清单一致性、frontmatter、命名冲突、个人路径泄露。
+- **可扩展**：新增宿主只需在 CLI 的 `hostTarget()` 里加一个映射。
 
-- **Flash 模型跑长任务**：加载 `workflow.md` + `execution-budget.md` 即可。
-- **语音输入**：额外安装 `skills/retell`，或在指令里说 `Retell`。
-- **多 agent / 子代理**：配合 `workflow.md` 的「决策权」「禁止自动生成」边界，减少越权。
+## 如何上架新的 skill / rule
 
-## 来源
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。概要：
 
-规则来自作者团队的真实生产工作区（多仓库 AI 协作配置，已使用数月），脱敏后整理为通用版本。最受欢迎的触发词是 **Retell**——对语音指令尤其有效。
+- 插件：`plugins/<id>/` + 双宿主 `plugin.json` + `skills/` / `rules/`，并登记到两个 `marketplace.json`
+- 独立 skill：`skills/<name>/SKILL.md`
+- 独立 rule：`rules/<name>.md`
 
-## English
+## Roadmap
 
-Long-horizon discipline rules for flash-class coding agents (DeepSeek Flash, Gemini Flash, mini models): **Retell** (restate voice instructions before acting), **Clarify**, **Racap** (re-anchor on the original goal), **Roport**, and compound-instruction parsing. Install into Claude Code, DeepSeek Harness, or any `AGENTS.md`-reading agent.
+- [ ] 支持 Cursor（`.cursor/rules/*.mdc`）与 Gemini CLI
+- [ ] 规则/插件版本与更新提示（`am outdated` / `am update`）
+- [ ] 在线目录页（GitHub Pages，自动从 catalog 生成）
+- [ ] 上架更多个人 skill：`deep-audit`、`skill-health` 等
+
+## Flash Rules 文档
+
+- [flash-rules 插件说明](plugins/flash-rules/README.md)
+- [长任务失效模式 → 规则对照](docs/failure-modes.md)
+- [语音指令示例](examples/voice-instructions.md)
 
 ## License
 

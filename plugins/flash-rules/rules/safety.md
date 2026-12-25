@@ -1,5 +1,6 @@
 ---
 trigger: always_on
+description: 安全规则：删除走回收站、不擅自动 git、不提交配置文件、skill/agent 默认写项目级目录
 ---
 
 # 安全规则
